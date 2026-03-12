@@ -66,8 +66,16 @@ function tradeSide(trade = {}) {
   return String(trade.action || trade.side || '').toUpperCase();
 }
 
+function normalizeSymbol(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
 function tradeSymbol(trade = {}) {
-  return String(trade.symbol || trade.ticker || '').trim();
+  return normalizeSymbol(trade.symbol || trade.stockCode || trade.code || trade.ticker);
+}
+
+function holdingSymbol(holding = {}) {
+  return normalizeSymbol(holding.symbol || holding.stockCode || holding.code);
 }
 
 function symbolSectorMap(stocks = []) {
@@ -125,7 +133,7 @@ export class RiskGuard {
 
     for (const order of plan.orders || []) {
       const notional = Number(order.limitPrice || 0) * Number(order.quantity || 0);
-      const currentHolding = holdings.find((item) => item.symbol === order.symbol);
+      const currentHolding = holdings.find((item) => holdingSymbol(item) === normalizeSymbol(order.symbol));
       const currentMarketValue = Number(currentHolding?.marketValue || 0);
       const orderSide = String(order.side || '').toUpperCase();
       const projectedPositionPct = totalValue ? (currentMarketValue + notional) / totalValue : 0;
@@ -165,9 +173,10 @@ export class RiskGuard {
           continue;
         }
 
-        const occupiedSymbols = new Set(holdings.filter((item) => Number(item.shares || 0) > 0).map((item) => item.symbol));
-        const executableBuySymbols = new Set(executableOrders.filter((item) => item.side === 'BUY').map((item) => item.symbol));
-        const wouldIncreaseSymbolCount = !occupiedSymbols.has(order.symbol) && !executableBuySymbols.has(order.symbol);
+        const occupiedSymbols = new Set(holdings.filter((item) => Number(item.shares || 0) > 0).map((item) => holdingSymbol(item)));
+        const normalizedOrderSymbol = normalizeSymbol(order.symbol);
+        const executableBuySymbols = new Set(executableOrders.filter((item) => item.side === 'BUY').map((item) => normalizeSymbol(item.symbol)));
+        const wouldIncreaseSymbolCount = !occupiedSymbols.has(normalizedOrderSymbol) && !executableBuySymbols.has(normalizedOrderSymbol);
         const projectedHoldingCount = occupiedSymbols.size + executableBuySymbols.size + (wouldIncreaseSymbolCount ? 1 : 0);
         if (projectedHoldingCount > this.profile.maxHoldings) {
           blockedOrders.push({ ...order, blockedReason: 'max-holdings-limit' });
