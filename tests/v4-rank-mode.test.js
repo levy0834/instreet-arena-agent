@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { RankModeEngine } from '../src/strategy/rank-mode.js';
+import { MomentumRotationStrategy } from '../src/strategy/decision-engine.js';
 import { ExecutionPlanner } from '../src/strategy/execution-planner.js';
 
 function profile() {
@@ -95,6 +96,30 @@ test('RankModeEngine respects leaderboard offset for paged samples', () => {
   assert.equal(mode.selfMatched, true);
   assert.equal(mode.leaderboard.rank, 1003);
   assert.equal(mode.leaderboard.totalTeams, 2328);
+});
+
+test('MomentumRotationStrategy forwards leaderboard pagination metadata to rank mode', () => {
+  const strategy = new MomentumRotationStrategy();
+  const summary = strategy.evaluate({
+    stocks: [
+      { symbol: 'AAA', price: 10, volume: 10000, change_rate: 0.1 },
+      { symbol: 'BBB', price: 9, volume: 9000, change_rate: 0.08 }
+    ],
+    holdings: [],
+    portfolio: { pnlPct: 0.1204 },
+    leaderboard: Array.from({ length: 200 }, (_, index) => ({
+      rank: index + 1,
+      team: index === 199 ? 'LevyBot' : `Team${index + 1}`,
+      pnlPct: 0.2 - index * 0.0004
+    })),
+    leaderboardTotal: 2328,
+    news: { source: 'test', available: true, items: [], warnings: [] },
+    selfAgentUsernames: ['LevyBot']
+  });
+
+  assert.equal(summary.rankMode.selfMatched, true);
+  assert.equal(summary.rankMode.leaderboard.rank, 200);
+  assert.equal(summary.rankMode.leaderboard.totalTeams, 2328);
 });
 
 test('ExecutionPlanner prioritizes higher-score buys when holding slots are limited', () => {

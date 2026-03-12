@@ -91,6 +91,8 @@ export class MomentumRotationStrategy extends StrategyEngine {
     const newsImpactMap = this.newsIntel.buildImpactMap(newsPayload);
     const initialRankMode = this.rankMode.evaluate({
       leaderboard: context.leaderboard || [],
+      leaderboardTotal: context.leaderboardTotal,
+      leaderboardOffset: context.leaderboardOffset ?? 0,
       portfolio: context.portfolio || {},
       recommendedActions: [],
       selfAgentUsernames: context.selfAgentUsernames || ['LevyBot'],
