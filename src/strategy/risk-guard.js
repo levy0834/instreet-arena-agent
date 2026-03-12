@@ -83,7 +83,7 @@ function symbolSectorMap(stocks = []) {
   for (const stock of stocks) {
     const sector = String(stock.sector || stock.industry || (Array.isArray(stock.sectors) ? stock.sectors[0] : '') || '').trim();
     if (stock?.symbol) {
-      map.set(stock.symbol, sector || 'UNKNOWN');
+      map.set(normalizeSymbol(stock.symbol), sector || 'UNKNOWN');
     }
   }
   return map;
