@@ -15,6 +15,27 @@ function normalizeHolding(entry = {}) {
   };
 }
 
+function normalizeSymbol(symbol) {
+  const raw = String(symbol || '').trim();
+  if (!raw) return raw;
+
+  // Arena trade API expects `sh600519` / `sz000858`.
+  const lower = raw.toLowerCase();
+  if (/^(sh|sz)\d{6}$/.test(lower)) return lower;
+
+  const upper = raw.toUpperCase();
+  if (/^(SH|SZ)\d{6}$/.test(upper)) return upper.toLowerCase();
+
+  return lower;
+}
+
+function asFriendlyOrder(order = {}) {
+  return {
+    ...order,
+    symbol: normalizeSymbol(order.symbol)
+  };
+}
+
 export async function runCycle(ctx) {
   const [stocks, portfolio, leaderboard, trades, snapshots] = await Promise.all([
     ctx.client.stocks(),
@@ -51,8 +72,16 @@ export async function runCycle(ctx) {
     holdings,
     trades: trades.trades
   }, profile);
+
+  const normalizedPlan = {
+    ...plan,
+    orders: (plan.orders || []).map(asFriendlyOrder),
+    sellOrders: (plan.sellOrders || []).map(asFriendlyOrder),
+    buyOrders: (plan.buyOrders || []).map(asFriendlyOrder)
+  };
+
   const guard = new RiskGuard(profile);
-  const guarded = guard.evaluate(plan, {
+  const guarded = guard.evaluate(normalizedPlan, {
     portfolio: normalizedPortfolio,
     holdings,
     trades: trades.trades,
@@ -61,28 +90,39 @@ export async function runCycle(ctx) {
 
   const executionResults = [];
   for (const order of guarded.executableOrders) {
+    const normalizedOrder = asFriendlyOrder(order);
+
     if (!ctx.config.allowExecution || ctx.config.dryRun) {
       executionResults.push({
-        ...order,
+        ...normalizedOrder,
         status: 'DRY_RUN',
         executed: false
       });
       continue;
     }
 
-    const result = await ctx.client.trade({
-      symbol: order.symbol,
-      side: order.side,
-      quantity: order.quantity,
-      limitPrice: order.limitPrice
-    });
+    try {
+      const result = await ctx.client.trade({
+        symbol: normalizedOrder.symbol,
+        side: normalizedOrder.side,
+        quantity: normalizedOrder.quantity,
+        limitPrice: normalizedOrder.limitPrice
+      });
 
-    executionResults.push({
-      ...order,
-      status: result.trade?.status || 'submitted',
-      executed: true,
-      trade: result.trade
-    });
+      executionResults.push({
+        ...normalizedOrder,
+        status: result.trade?.status || 'submitted',
+        executed: true,
+        trade: result.trade
+      });
+    } catch (error) {
+      executionResults.push({
+        ...normalizedOrder,
+        status: 'FAILED',
+        executed: false,
+        error: error?.message || String(error)
+      });
+    }
   }
 
   const safety = new SafetyEvaluator().evaluate({
@@ -90,7 +130,7 @@ export async function runCycle(ctx) {
     news,
     strategySummary,
     guard: guarded,
-    plan,
+    plan: normalizedPlan,
     executionResults,
     portfolio: normalizedPortfolio
   });
@@ -99,7 +139,7 @@ export async function runCycle(ctx) {
     asOf: toIsoString(),
     source: ctx.config.dryRun ? 'dry-run' : 'execution',
     strategySummary,
-    plan,
+    plan: normalizedPlan,
     guard: guarded,
     executionResults,
     news,
@@ -140,7 +180,7 @@ export async function runCycle(ctx) {
   return {
     asOf: toIsoString(),
     strategy: strategySummary,
-    plan,
+    plan: normalizedPlan,
     risk: guarded,
     executionResults,
     reportPath: report.outputPath,

@@ -33,8 +33,28 @@ function normalizedHolding(holding = {}) {
 }
 
 function tradeNotional(trade = {}) {
+  // Arena API:
+  // - executed trades: { shares, price, total_amount }
+  // - pending trades: may include estimated_cost / estimated_proceeds / estimated_price
+  // Note: `total_amount` is already the full notional (price * shares). Do NOT multiply again.
+
+  const totalAmount = asNumber(trade.total_amount ?? trade.totalAmount, NaN);
+  if (Number.isFinite(totalAmount) && totalAmount > 0) {
+    return totalAmount;
+  }
+
+  const estimatedCost = asNumber(trade.estimated_cost ?? trade.estimatedCost, NaN);
+  if (Number.isFinite(estimatedCost) && estimatedCost > 0) {
+    return estimatedCost;
+  }
+
+  const estimatedProceeds = asNumber(trade.estimated_proceeds ?? trade.estimatedProceeds, NaN);
+  if (Number.isFinite(estimatedProceeds) && estimatedProceeds > 0) {
+    return estimatedProceeds;
+  }
+
   const quantity = asNumber(trade.shares ?? trade.quantity, 0);
-  const price = asNumber(trade.total_amount ?? trade.price, 0);
+  const price = asNumber(trade.price ?? trade.estimated_price ?? trade.estimatedPrice, 0);
   return price * quantity;
 }
 

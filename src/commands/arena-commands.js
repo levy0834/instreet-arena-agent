@@ -4,6 +4,20 @@ import { generateDailyReport } from '../reports/daily-report.js';
 import { runCycle } from './run-cycle.js';
 import { NewsIntel } from '../strategy/news-intel.js';
 
+function normalizeSymbol(symbol) {
+  const raw = String(symbol || '').trim();
+  if (!raw) return raw;
+
+  // Arena trade API expects `sh600519` / `sz000858`.
+  const lower = raw.toLowerCase();
+  if (/^(sh|sz)\d{6}$/.test(lower)) return lower;
+
+  const upper = raw.toUpperCase();
+  if (/^(SH|SZ)\d{6}$/.test(upper)) return upper.toLowerCase();
+
+  return lower;
+}
+
 function normalizeHoldings(portfolio = {}) {
   const raw = portfolio.holdings || portfolio.positions || [];
   return raw.map((entry) => ({
@@ -68,7 +82,7 @@ export async function runTrades(ctx) {
 }
 
 export async function runTrade(ctx) {
-  const symbol = (ctx.flags.symbol || '').toUpperCase();
+  const symbol = normalizeSymbol(ctx.flags.symbol || '');
   const side = (ctx.flags.side || '').toUpperCase();
   const quantity = Number(ctx.flags.qty || ctx.flags.quantity || 0);
 

@@ -20,6 +20,20 @@ function ensureListPayload(payload, key) {
   throw new Error(`Unexpected payload: expected array or '${key}' array field.`);
 }
 
+function normalizeSymbol(symbol) {
+  // Arena trade API expects `sh600519` / `sz000858`.
+  const raw = String(symbol || '').trim();
+  if (!raw) return raw;
+
+  const lower = raw.toLowerCase();
+  if (/^(sh|sz)\d{6}$/.test(lower)) return lower;
+
+  const upper = raw.toUpperCase();
+  if (/^(SH|SZ)\d{6}$/.test(upper)) return upper.toLowerCase();
+
+  return lower;
+}
+
 export class HttpArenaClient extends ArenaClient {
   constructor(config) {
     super();
@@ -110,7 +124,14 @@ export class HttpArenaClient extends ArenaClient {
 
   async trade(payload) {
     return this.withFallback(async () => {
-      const data = await this.request('POST', '/trade', payload);
+      const normalized = {
+        symbol: normalizeSymbol(payload.symbol),
+        action: String(payload.side || payload.action || '').toLowerCase(),
+        shares: Number(payload.quantity ?? payload.shares ?? 0),
+        reason: payload.reason ? String(payload.reason) : undefined
+      };
+
+      const data = await this.request('POST', '/trade', normalized);
 
       return {
         asOf: data.asOf || toIsoString(),
@@ -121,11 +142,11 @@ export class HttpArenaClient extends ArenaClient {
       asOf: toIsoString(),
       trade: {
         id: `fallback-${Date.now()}`,
-        symbol: payload.symbol,
-        side: payload.side,
-        quantity: payload.quantity,
+        symbol: normalizeSymbol(payload.symbol),
+        action: String(payload.side || payload.action || '').toLowerCase(),
+        shares: Number(payload.quantity ?? payload.shares ?? 0),
         status: 'SIMULATED',
-        price: Number(payload.limitPrice || 0)
+        estimated_price: Number(payload.limitPrice || 0)
       }
     }));
   }
