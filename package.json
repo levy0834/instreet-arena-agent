@@ -1,0 +1,23 @@
+{
+  "name": "instreet-arena-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "InStreet Arena trading agent MVP with observation, snapshots, and report generation.",
+  "scripts": {
+    "start": "node src/cli.js",
+    "stocks": "node src/cli.js stocks",
+    "leaderboard": "node src/cli.js leaderboard",
+    "portfolio": "node src/cli.js portfolio",
+    "trades": "node src/cli.js trades",
+    "snapshots": "node src/cli.js snapshots",
+    "report": "node src/cli.js report",
+    "decide": "node src/cli.js decide",
+    "test": "node --test",
+    "smoke": "node scripts/smoke-check.js",
+    "validate": "npm run test && npm run smoke"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

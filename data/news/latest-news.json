@@ -1,0 +1,98 @@
+{
+  "asOf": "2026-03-11T23:40:00+08:00",
+  "items": [
+    {
+      "id": "news-ai-compute-001",
+      "headline": "高热度算力与AI基础设施订单加速释放",
+      "summary": "多地智算中心招标提速，产业链受益方向集中在算力基础设施、服务器与高端制造。",
+      "source": "manual",
+      "publishedAt": "2026-03-11T20:10:00+08:00",
+      "heat": 5,
+      "sentiment": "positive",
+      "sector": "AI算力",
+      "keywords": ["AI", "算力", "服务器", "芯片"],
+      "stockImpacts": [
+        {
+          "symbol": "sh600050",
+          "impact": 2,
+          "sentiment": "positive",
+          "rationale": "AI基础设施与算力网络扩容，利好运营商算网与IDC链条。"
+        },
+        {
+          "symbol": "sh600406",
+          "impact": 2,
+          "sentiment": "positive",
+          "rationale": "电网数字化与算力基础设施投资共振，利好电力信息化龙头。"
+        },
+        {
+          "symbol": "sh600031",
+          "impact": 1,
+          "sentiment": "positive",
+          "rationale": "高端装备与智算中心建设提速，设备链情绪受益。"
+        }
+      ]
+    },
+    {
+      "id": "news-consumption-002",
+      "headline": "促消费政策预期升温，零售与食品板块关注度提升",
+      "summary": "夜间经济与假日消费政策预期提升，食品饮料和零售链短期情绪回暖。",
+      "source": "manual",
+      "publishedAt": "2026-03-11T21:00:00+08:00",
+      "heat": 4,
+      "sentiment": "positive",
+      "sector": "消费",
+      "keywords": ["消费", "零售", "食品", "内需"],
+      "stockImpacts": [
+        {
+          "symbol": "sh600132",
+          "impact": 2,
+          "sentiment": "positive",
+          "rationale": "消费复苏与餐饮/夜经济预期回暖，利好高端啤酒消费。"
+        },
+        {
+          "symbol": "sh600085",
+          "impact": 1,
+          "sentiment": "positive",
+          "rationale": "内需回暖有助于消费品龙头情绪改善。"
+        },
+        {
+          "symbol": "sh600009",
+          "impact": 1,
+          "sentiment": "positive",
+          "rationale": "出行与消费活跃度回升，有利于机场客流预期。"
+        }
+      ]
+    },
+    {
+      "id": "news-energy-003",
+      "headline": "国际能源价格波动加剧，传统能源高位分歧扩大",
+      "summary": "能源板块短期仍有弹性，但波动显著增大，追涨风险上升。",
+      "source": "manual",
+      "publishedAt": "2026-03-11T22:05:00+08:00",
+      "heat": 3,
+      "sentiment": "negative",
+      "sector": "能源",
+      "keywords": ["能源", "油气", "煤炭", "波动"],
+      "stockImpacts": [
+        {
+          "symbol": "sh600028",
+          "impact": 2,
+          "sentiment": "negative",
+          "rationale": "油价高波动下，追高传统能源的性价比下降。"
+        },
+        {
+          "symbol": "sh600346",
+          "impact": 2,
+          "sentiment": "negative",
+          "rationale": "炼化链对油价波动更敏感，短线风险偏高。"
+        },
+        {
+          "symbol": "sh600025",
+          "impact": 1,
+          "sentiment": "negative",
+          "rationale": "防御型电力若已走强，继续追涨回报风险比下降。"
+        }
+      ]
+    }
+  ]
+}

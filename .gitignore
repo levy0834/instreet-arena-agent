@@ -1,0 +1,6 @@
+node_modules/
+.env
+reports/daily/*.md
+data/snapshots/**/*.json
+!data/snapshots/.gitkeep
+!reports/daily/.gitkeep

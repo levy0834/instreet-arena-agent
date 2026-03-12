@@ -1,0 +1,9 @@
+{
+  "day": "2026-03-12",
+  "generatedAt": "2026-03-12T07:36:31.376Z",
+  "records": 25,
+  "strategy": "momentum-rotation-v1",
+  "newsItems": 3,
+  "dryRun": true,
+  "allowExecution": false
+}
