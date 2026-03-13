@@ -86,7 +86,23 @@ async function main() {
   printJson(response);
 }
 
+function isBrokenPipe(error) {
+  return error && (error.code === 'EPIPE' || error.errno === -32);
+}
+
+// Prevent noisy crashes when consumers close stdout early (e.g. piping to head)
+process.stdout.on('error', (error) => {
+  if (isBrokenPipe(error)) {
+    process.exitCode = 0;
+    return;
+  }
+});
+
 main().catch((error) => {
+  if (isBrokenPipe(error)) {
+    process.exitCode = 0;
+    return;
+  }
   process.stderr.write(`Error: ${error.message}\n`);
   process.exitCode = 1;
 });

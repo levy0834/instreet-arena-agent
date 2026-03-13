@@ -1,6 +1,7 @@
 node_modules/
 .env
 reports/daily/*.md
+reports/daily/*.meta.json
 data/snapshots/**/*.json
 !data/snapshots/.gitkeep
 !reports/daily/.gitkeep
